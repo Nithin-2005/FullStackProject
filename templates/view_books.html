@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}All Books - Book Review Hub{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-success text-white">
+        <h2 class="h4 mb-0">
+            <i class="bi bi-list-ul"></i> All Books
+        </h2>
+    </div>
+    <div class="card-body">
+        <!-- Search and Filter Section -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input 
+                        type="text" 
+                        class="form-control" 
+                        id="searchInput" 
+                        placeholder="Search by title, author, or genre..."
+                    >
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" id="filterGenre">
+                    <option value="">All Genres</option>
+                    <option value="Fiction">Fiction</option>
+                    <option value="Non-Fiction">Non-Fiction</option>
+                    <option value="Mystery">Mystery</option>
+                    <option value="Thriller">Thriller</option>
+                    <option value="Romance">Romance</option>
+                    <option value="Science Fiction">Science Fiction</option>
+                    <option value="Fantasy">Fantasy</option>
+                    <option value="Biography">Biography</option>
+                    <option value="History">History</option>
+                    <option value="Self-Help">Self-Help</option>
+                    <option value="Poetry">Poetry</option>
+                    <option value="Horror">Horror</option>
+                    <option value="Adventure">Adventure</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" id="filterRating">
+                    <option value="">All Ratings</option>
+                    <option value="5">5 Stars</option>
+                    <option value="4">4 Stars</option>
+                    <option value="3">3 Stars</option>
+                    <option value="2">2 Stars</option>
+                    <option value="1">1 Star</option>
+                </select>
+            </div>
+        </div>
+
+        {% if books %}
+        <!-- Books Table -->
+        <div class="table-responsive">
+            <table class="table table-hover" id="booksTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Genre</th>
+                        <th>Rating</th>
+                        <th>Review</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr data-genre="{{ book['genre'] }}" data-rating="{{ book['rating'] }}">
+                        <td class="fw-bold text-primary">{{ book['title'] }}</td>
+                        <td>{{ book['author'] }}</td>
+                        <td>
+                            <span class="badge bg-secondary">{{ book['genre'] }}</span>
+                        </td>
+                        <td>
+                            <!-- Star Rating Visualization -->
+                            <div class="star-rating">
+                                {% for i in range(1, 6) %}
+                                    {% if i <= book['rating'] %}
+                                        <i class="bi bi-star-fill text-warning"></i>
+                                    {% else %}
+                                        <i class="bi bi-star text-muted"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <span class="ms-1 small text-muted">({{ book['rating'] }})</span>
+                            </div>
+                        </td>
+                        <td>
+                            <button 
+                                class="btn btn-sm btn-outline-info" 
+                                data-bs-toggle="modal" 
+                                data-bs-target="#reviewModal{{ book['id'] }}"
+                            >
+                                <i class="bi bi-eye"></i> View
+                            </button>
+                        </td>
+                        <td>
+                            <button 
+                                class="btn btn-sm btn-danger delete-btn" 
+                                data-book-id="{{ book['id'] }}"
+                                data-book-title="{{ book['title'] }}"
+                            >
+                                <i class="bi bi-trash"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+
+                    <!-- Review Modal for each book -->
+                    <div class="modal fade" id="reviewModal{{ book['id'] }}" tabindex="-1">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">{{ book['title'] }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p><strong>Author:</strong> {{ book['author'] }}</p>
+                                    <p><strong>Genre:</strong> {{ book['genre'] }}</p>
+                                    <p><strong>Rating:</strong> {{ book['rating'] }}/5</p>
+                                    <hr>
+                                    <p><strong>Review:</strong></p>
+                                    <p>{{ book['review'] }}</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- No Results Message -->
+        <div id="noResults" class="alert alert-info text-center" style="display: none;">
+            <i class="bi bi-info-circle"></i> No books found matching your search criteria.
+        </div>
+
+        {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-5">
+            <i class="bi bi-inbox display-1 text-muted"></i>
+            <h3 class="mt-3">No Books Yet</h3>
+            <p class="text-muted">Start building your library by adding your first book!</p>
+            <a href="{{ url_for('add_book') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add Your First Book
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-exclamation-triangle"></i> Confirm Delete
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="deleteBookTitle"></strong>?</p>
+                <p class="text-muted small">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
