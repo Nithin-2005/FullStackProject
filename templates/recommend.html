@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Recommendations - Book Review Hub{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-warning text-dark">
+        <h2 class="h4 mb-0">
+            <i class="bi bi-star-fill"></i> Book Recommendations
+        </h2>
+    </div>
+    <div class="card-body">
+        <p class="lead">Discover highly-rated books and explore by genre</p>
+    </div>
+</div>
+
+<!-- Top Rated Books Section -->
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h4">
+            <i class="bi bi-trophy-fill text-warning"></i> Highly Rated Books (4+ Stars)
+        </h3>
+        <button class="btn btn-sm btn-outline-primary" id="toggleTopRated">
+            <i class="bi bi-eye-slash"></i> Hide
+        </button>
+    </div>
+    
+    <div id="topRatedSection">
+        {% if top_rated %}
+        <div class="row g-4">
+            {% for book in top_rated %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0 recommendation-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title text-primary">{{ book['title'] }}</h5>
+                            <span class="badge bg-warning text-dark">
+                                {{ book['rating'] }} <i class="bi bi-star-fill"></i>
+                            </span>
+                        </div>
+                        <h6 class="card-subtitle mb-3 text-muted">
+                            <i class="bi bi-person"></i> {{ book['author'] }}
+                        </h6>
+                        <p class="card-text">
+                            <span class="badge bg-secondary">{{ book['genre'] }}</span>
+                        </p>
+                        <p class="card-text small">
+                            {{ book['review'][:150] }}{% if book['review']|length > 150 %}...{% endif %}
+                        </p>
+                        <!-- Star Rating Visualization -->
+                        <div class="star-rating">
+                            {% for i in range(1, 6) %}
+                                {% if i <= book['rating'] %}
+                                    <i class="bi bi-star-fill text-warning"></i>
+                                {% else %}
+                                    <i class="bi bi-star text-muted"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No highly-rated books yet. Add some books with 4+ star ratings!
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<hr class="my-5">
+
+<!-- Books by Genre Section -->
+<section>
+    <h3 class="h4 mb-4">
+        <i class="bi bi-collection-fill text-primary"></i> Browse by Genre
+    </h3>
+    
+    {% if genre_books %}
+        {% for genre, books in genre_books.items() %}
+        <div class="genre-section mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="h5">
+                    <span class="badge bg-secondary">{{ genre }}</span>
+                    <span class="text-muted small">({{ books|length }} book{% if books|length != 1 %}s{% endif %})</span>
+                </h4>
+                <button class="btn btn-sm btn-outline-secondary toggle-genre" data-genre="{{ genre }}">
+                    <i class="bi bi-eye-slash"></i> Hide
+                </button>
+            </div>
+            
+            <div class="genre-books" id="genre-{{ genre|replace(' ', '-') }}">
+                <div class="row g-3">
+                    {% for book in books %}
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <h6 class="card-title text-primary small">{{ book['title'] }}</h6>
+                                <p class="card-text small text-muted mb-2">
+                                    <i class="bi bi-person"></i> {{ book['author'] }}
+                                </p>
+                                <div class="star-rating small">
+                                    {% for i in range(1, 6) %}
+                                        {% if i <= book['rating'] %}
+                                            <i class="bi bi-star-fill text-warning"></i>
+                                        {% else %}
+                                            <i class="bi bi-star text-muted"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> No books available yet. Start adding books to see recommendations by genre!
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Toggle top rated section
+    $('#toggleTopRated').click(function() {
+        $('#topRatedSection').slideToggle();
+        const icon = $(this).find('i');
+        if (icon.hasClass('bi-eye-slash')) {
+            icon.removeClass('bi-eye-slash').addClass('bi-eye');
+            $(this).html('<i class="bi bi-eye"></i> Show');
+        } else {
+            icon.removeClass('bi-eye').addClass('bi-eye-slash');
+            $(this).html('<i class="bi bi-eye-slash"></i> Hide');
+        }
+    });
+
+    // Toggle genre sections
+    $('.toggle-genre').click(function() {
+        const genre = $(this).data('genre');
+        const genreId = '#genre-' + genre.replace(/\s+/g, '-');
+        $(genreId).slideToggle();
+        
+        const icon = $(this).find('i');
+        if (icon.hasClass('bi-eye-slash')) {
+            icon.removeClass('bi-eye-slash').addClass('bi-eye');
+            $(this).html('<i class="bi bi-eye"></i> Show');
+        } else {
+            icon.removeClass('bi-eye').addClass('bi-eye-slash');
+            $(this).html('<i class="bi bi-eye-slash"></i> Hide');
+        }
+    });
+</script>
+{% endblock %}
